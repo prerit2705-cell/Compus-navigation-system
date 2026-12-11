@@ -1,0 +1,26 @@
+{
+  "name": "gwcet-campus-navigator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Govindrao Wanjari College Campus Navigator",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "seed:demo": "node backend/scripts/seedDemoData.js",
+    "admin:create": "node backend/scripts/seedAdmin.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.2",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.19.1"
+  }
+}

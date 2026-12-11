@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101b33">
+    <meta name="description" content="Find campus departments, faculty, facilities and verified help services at Govindrao Wanjari College.">
+    <title>Campus Navigator | GWCET Nagpur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#home" data-page="home" aria-label="Campus Navigator home">
+            <span class="brand-mark">GW</span>
+            <span class="brand-copy"><strong>Campus<span>Nav</span></strong><small>GWCET · NAGPUR</small></span>
+        </a>
+
+        <p class="nav-caption">CAMPUS</p>
+        <nav class="side-nav" aria-label="Campus navigation">
+            <a href="#home" data-page="home" class="nav-link active"><i class="fa-solid fa-table-cells-large"></i><span>Overview</span></a>
+            <a href="#map" data-page="map" class="nav-link"><i class="fa-solid fa-map-location-dot"></i><span>Campus map</span></a>
+            <a href="#departments" data-page="departments" class="nav-link"><i class="fa-solid fa-building-columns"></i><span>Departments</span></a>
+            <a href="#directory" data-page="directory" class="nav-link"><i class="fa-solid fa-users"></i><span>Faculty directory</span></a>
+            <a href="#emergency" data-page="emergency" class="nav-link"><i class="fa-solid fa-life-ring"></i><span>Help &amp; emergency</span></a>
+        </nav>
+
+        <p class="nav-caption nav-caption-spaced">INFORMATION</p>
+        <nav class="side-nav" aria-label="Information">
+            <a href="#announcements" data-page="announcements" class="nav-link"><i class="fa-regular fa-bell"></i><span>Announcements</span></a>
+            <a href="#about" data-page="about" class="nav-link"><i class="fa-regular fa-circle-question"></i><span>About the project</span></a>
+            <a href="#contact" data-page="contact" class="nav-link"><i class="fa-regular fa-envelope"></i><span>Contact us</span></a>
+            <a href="#register" data-page="register" class="nav-link"><i class="fa-solid fa-user-plus"></i><span>Create account</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-help"><span class="help-icon"><i class="fa-solid fa-compass"></i></span><p><strong>New to campus?</strong><small>Search places and services from one spot.</small></p></div>
+            <a href="#admin" data-page="admin" class="nav-link admin-link"><i class="fa-solid fa-shield-halved"></i><span>Admin portal</span></a>
+            <p class="sidebar-version">CAMPUS NAVIGATOR <span>·</span> 1.0</p>
+        </div>
+    </aside>
+
+    <div class="main-shell">
+        <header class="topbar">
+            <button type="button" class="icon-button mobile-menu" id="menuToggle" aria-label="Open navigation"><i class="fa-solid fa-bars"></i></button>
+            <div class="topbar-context"><span class="context-eyebrow">GOVINDRAO WANJARI COLLEGE</span><strong id="pageHeading">Campus overview</strong></div>
+            <div class="global-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="globalSearchInput" type="search" placeholder="Search departments, people, places..." aria-label="Search the campus">
+                <kbd>Enter</kbd>
+                <div id="globalSearchResults" class="global-search-results" hidden></div>
+            </div>
+            <div class="topbar-actions">
+                <a class="icon-button notification-button" href="#announcements" data-page="announcements" aria-label="View announcements"><i class="fa-regular fa-bell"></i><span class="notification-dot"></span></a>
+                <span class="topbar-divider"></span>
+                <div class="profile-chip"><span class="avatar"><i class="fa-solid fa-user"></i></span><span><strong id="profileName">Campus visitor</strong><small id="profileRole">Guest access</small></span></div>
+                <button id="topbarLogout" class="button button-outline topbar-logout" type="button" hidden>Sign out</button>
+            </div>
+        </header>
+
+        <main class="content">
+            <section id="home" class="page active">
+                <div class="welcome-banner">
+                    <div class="welcome-copy">
+                        <span class="eyebrow"><i class="fa-solid fa-location-dot"></i> YOUR CAMPUS, MADE EASIER</span>
+                        <h1>Welcome to <span>Campus Navigator</span></h1>
+                        <p>Find your way around Govindrao Wanjari College. Explore departments, discover campus facilities and get the information you need.</p>
+                        <a class="button button-gold" href="#map" data-page="map">Explore campus <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                    <div class="welcome-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-building"><i class="fa-solid fa-building-columns"></i></div><span class="art-pin pin-one"><i class="fa-solid fa-location-dot"></i></span><span class="art-pin pin-two"><i class="fa-solid fa-location-dot"></i></span><span class="art-spark spark-one"></span><span class="art-spark spark-two"></span></div>
+                    <span class="banner-watermark" aria-hidden="true">GW</span>
+                </div>
+
+                <div class="section-heading dashboard-heading-row"><div><span class="eyebrow eyebrow-muted">AT A GLANCE</span><h2>Campus snapshot</h2></div><span id="homeStatsStatus" class="inline-status" aria-live="polite"></span></div>
+                <div class="stats-grid" id="homeStats">
+                    <article class="stat-card"><span class="stat-icon icon-blue"><i class="fa-solid fa-building"></i></span><div><span class="stat-label">Departments</span><strong data-stat="departments">—</strong><small>Academic units</small></div></article>
+                    <article class="stat-card"><span class="stat-icon icon-violet"><i class="fa-solid fa-user-tie"></i></span><div><span class="stat-label">Faculty members</span><strong data-stat="faculty">—</strong><small>Teaching community</small></div></article>
+                    <article class="stat-card"><span class="stat-icon icon-teal"><i class="fa-solid fa-map-pin"></i></span><div><span class="stat-label">Campus locations</span><strong data-stat="locations">—</strong><small>Places to explore</small></div></article>
+                    <article class="stat-card"><span class="stat-icon icon-gold"><i class="fa-solid fa-bullhorn"></i></span><div><span class="stat-label">Announcements</span><strong data-stat="announcements">—</strong><small>Campus updates</small></div></article>
+                </div>
+                <p id="demoDataNotice" class="demo-data-notice" hidden><i class="fa-solid fa-circle-info"></i> This workspace contains demonstration records. Confirm details before sharing them as official information.</p>
+
+                <div class="home-columns">
+                    <section class="panel quick-panel">
+                        <div class="section-heading"><div><span class="eyebrow eyebrow-muted">GET AROUND</span><h2>Quick access</h2></div></div>
+                        <div class="quick-grid">
+                            <a class="quick-card" href="#departments" data-page="departments"><span class="quick-icon icon-blue"><i class="fa-solid fa-building-columns"></i></span><span><strong>Departments</strong><small>Browse academic units</small></span><i class="fa-solid fa-arrow-up-right-from-square quick-arrow"></i></a>
+                            <a class="quick-card" href="#directory" data-page="directory"><span class="quick-icon icon-violet"><i class="fa-solid fa-address-book"></i></span><span><strong>Faculty directory</strong><small>Find faculty information</small></span><i class="fa-solid fa-arrow-up-right-from-square quick-arrow"></i></a>
+                            <a class="quick-card" href="#map" data-page="map"><span class="quick-icon icon-teal"><i class="fa-solid fa-map-location-dot"></i></span><span><strong>Campus locations</strong><small>Explore buildings &amp; facilities</small></span><i class="fa-solid fa-arrow-up-right-from-square quick-arrow"></i></a>
+                            <a class="quick-card" href="#emergency" data-page="emergency"><span class="quick-icon icon-red"><i class="fa-solid fa-kit-medical"></i></span><span><strong>Help &amp; emergency</strong><small>Verified support contacts</small></span><i class="fa-solid fa-arrow-up-right-from-square quick-arrow"></i></a>
+                        </div>
+                    </section>
+                    <section class="panel latest-panel">
+                        <div class="section-heading"><div><span class="eyebrow eyebrow-muted">WHAT'S HAPPENING</span><h2>Latest announcements</h2></div><a class="text-link" href="#announcements" data-page="announcements">View all <i class="fa-solid fa-arrow-right"></i></a></div>
+                        <p id="homeAnnouncementsStatus" class="inline-status" aria-live="polite"></p>
+                        <div id="homeAnnouncements" class="announcement-list compact-list"></div>
+                    </section>
+                </div>
+            </section>
+
+            <section id="map" class="page">
+                <div class="page-intro"><span class="eyebrow eyebrow-muted">EXPLORE THE GROUNDS</span><h1>Campus map</h1><p>Browse verified campus locations. The separate 3D preview below is an illustrative placeholder, not a surveyed GWCET layout.</p></div>
+                <div class="map-layout">
+                    <section class="panel map-panel">
+                        <div class="map-toolbar">
+                            <span><i class="fa-solid fa-map"></i> Campus locations</span>
+                            <span id="mapAttribution" class="map-attribution">Google Maps · API key required</span>
+                        </div>
+                        <p id="googleMapsNotice" class="map-setup-notice" role="status" aria-live="polite" hidden></p>
+                        <div class="map-control-toolbar" aria-label="Map controls">
+                            <div class="map-mode-controls" role="group" aria-label="Map view">
+                                <button type="button" class="map-control active" data-map-view="2d">2D Map</button>
+                                <button type="button" class="map-control" data-map-type="satellite">Satellite</button>
+                                <button type="button" class="map-control" data-map-type="terrain">Terrain</button>
+                                <button type="button" class="map-control" data-map-view="3d">3D View</button>
+                            </div>
+                            <div class="map-action-controls" role="group" aria-label="Map actions">
+                                <button type="button" class="map-control" data-map-action="zoom-in" aria-label="Zoom in">+</button>
+                                <button type="button" class="map-control" data-map-action="zoom-out" aria-label="Zoom out">−</button>
+                                <button type="button" class="map-control" data-map-action="current-location">My location</button>
+                                <button type="button" class="map-control" data-map-action="flyover">Fly over campus</button>
+                                <button type="button" class="map-control" data-map-action="reset">Reset camera</button>
+                                <button type="button" class="map-control" data-map-action="fullscreen">Fullscreen</button>
+                            </div>
+                        </div>
+                        <div class="map-search-tools">
+                            <div class="map-search-card">
+                                <span class="map-field-label">Find a Google Maps place</span>
+                                <div id="googlePlaceAutocomplete"></div>
+                                <div class="map-text-search">
+                                    <input id="googlePlaceSearchInput" type="search" maxlength="120" placeholder="Search nearby facilities (e.g. parking)">
+                                    <button id="googlePlaceSearchButton" type="button" class="button button-outline">Search</button>
+                                </div>
+                                <div id="googlePlaceResults" class="google-place-results" hidden></div>
+                            </div>
+                            <form id="routeForm" class="map-route-card">
+                                <span class="map-field-label">Directions from</span>
+                                <div id="routeOriginAutocomplete"></div>
+                                <label for="routeTravelMode">Travel mode</label>
+                                <select id="routeTravelMode" name="travelMode">
+                                    <option value="WALKING">Walking</option>
+                                    <option value="DRIVING">Driving</option>
+                                    <option value="BICYCLING">Bicycling</option>
+                                    <option value="TRANSIT">Transit</option>
+                                    <option value="TWO_WHEELER">Two-wheeler</option>
+                                </select>
+                                <button id="routeButton" type="submit" class="button button-primary">Get route to selected place</button>
+                            </form>
+                        </div>
+                        <p id="routeStatus" class="inline-status" role="status" aria-live="polite"></p>
+                        <p id="routeSummary" class="route-summary" role="status" aria-live="polite" hidden></p>
+                        <div id="mapViewport" class="map-viewport">
+                            <div id="campusMap" aria-label="OpenStreetMap fallback"></div>
+                            <div id="googleMap2d" aria-label="Interactive Google map" hidden></div>
+                            <div id="googleMap3d" aria-label="Interactive 3D Google map" hidden></div>
+                        </div>
+                        <p id="threeDNotice" class="map-coverage-notice" hidden>3D terrain and camera controls are provided where supported. Detailed photorealistic building meshes may not be available in India; no unverified campus model is shown.</p>
+                        <p id="mapStatus" class="inline-status" aria-live="polite"></p>
+                    </section>
+                    <aside class="panel location-panel">
+                        <div class="section-heading">
+                            <div><span class="eyebrow eyebrow-muted">FIND A PLACE</span><h2>Campus locations</h2></div>
+                            <span id="locationCount" class="count-pill">0</span>
+                        </div>
+                        <div class="location-filter">
+                            <label class="sr-only" for="campusLocationFilter">Filter campus locations</label>
+                            <input id="campusLocationFilter" type="search" placeholder="Search buildings and facilities">
+                        </div>
+                        <div id="locationList" class="location-list"></div>
+                    </aside>
+                </div>
+                <section id="locationDetails" class="panel location-detail-panel" hidden></section>
+                <section class="panel campus-model-panel" aria-labelledby="campusModelHeading">
+                    <div class="map-toolbar">
+                        <span><i class="fa-solid fa-cubes"></i> <span id="campusModelHeading">Illustrative 3D campus model</span></span>
+                        <span class="map-attribution">Three.js · sample layout</span>
+                    </div>
+                    <p class="map-setup-notice" id="campusModelDisclaimer">
+                        Demonstration only: building positions, sizes, paths, room names and facility details are placeholders, not a verified GWCET site plan.
+                    </p>
+                    <div class="campus-model-toolbar" role="group" aria-label="3D campus model controls">
+                        <div class="campus-model-search">
+                            <label class="sr-only" for="campusModelSearch">Search buildings</label>
+                            <input id="campusModelSearch" type="search" list="campusBuildingOptions" placeholder="Search: CSE, Lib, Hostel...">
+                            <datalist id="campusBuildingOptions"></datalist>
+                            <button id="campusModelSearchButton" class="button button-outline" type="button">Find</button>
+                        </div>
+                        <div class="campus-model-view-controls">
+                            <button class="map-control" id="campusModelTopView" type="button">Top view</button>
+                            <button class="map-control active" id="campusModelIsoView" type="button">Isometric</button>
+                            <button class="map-control" id="campusModelTheme" type="button">Night mode</button>
+                            <button class="map-control" id="campusModelFullscreen" type="button">Fullscreen</button>
+                        </div>
+                    </div>
+                    <div class="campus-model-layout">
+                        <div class="campus-model-viewport" id="campus3dViewport">
+                            <canvas id="campus3dCanvas" aria-label="Interactive illustrative 3D campus map"></canvas>
+                            <div class="campus-model-compass" aria-label="Map orientation">
+                                <span class="compass-north">N</span>
+                                <span class="compass-needle" id="campusCompassNeedle" aria-hidden="true">▲</span>
+                            </div>
+                            <div id="campusModelLoading" class="campus-model-overlay" role="status">Loading 3D campus preview...</div>
+                        </div>
+                        <aside class="campus-model-sidebar">
+                            <div class="section-heading">
+                                <div><span class="eyebrow eyebrow-muted">CAMPUS MODEL</span><h2>Buildings</h2></div>
+                                <span id="campusModelBuildingCount" class="count-pill">0</span>
+                            </div>
+                            <div class="location-filter">
+                                <label class="sr-only" for="campusModelBuildingFilter">Filter model buildings</label>
+                                <input id="campusModelBuildingFilter" type="search" placeholder="Filter building list">
+                            </div>
+                            <div id="campusModelBuildingList" class="campus-model-building-list"></div>
+                        </aside>
+                    </div>
+                    <div class="campus-model-bottom">
+                        <section class="campus-model-route">
+                            <div class="section-heading"><div><span class="eyebrow eyebrow-muted">DEMO NAVIGATION</span><h2>Plan a campus route</h2></div></div>
+                            <div class="campus-route-fields">
+                                <label>From
+                                    <select id="campusRouteFrom"></select>
+                                </label>
+                                <label>To
+                                    <select id="campusRouteTo"></select>
+                                </label>
+                                <label class="accessible-route-toggle">
+                                    <input id="campusAccessibleRoute" type="checkbox">
+                                    Accessible paths only
+                                </label>
+                                <button id="campusRouteButton" class="button button-primary" type="button">Show route</button>
+                            </div>
+                            <p id="campusRouteStatus" class="inline-status" role="status" aria-live="polite"></p>
+                            <ol id="campusRouteDirections" class="campus-route-directions"></ol>
+                        </section>
+                        <section id="campusModelDetails" class="campus-model-details">
+                            <span class="eyebrow eyebrow-muted">PLACE DETAILS</span>
+                            <h2>Select a building</h2>
+                            <p>Click a 3D block or choose a building from the list to view its placeholder information.</p>
+                        </section>
+                    </div>
+                </section>
+            </section>
+
+            <section id="departments" class="page">
+                <div class="page-intro"><span class="eyebrow eyebrow-muted">ACADEMIC UNITS</span><h1>Departments</h1><p>Explore academic departments, their facilities and campus contact information.</p></div>
+                <div class="filter-bar"><div class="field-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="departmentSearch" placeholder="Search departments..." aria-label="Search departments"></div><span id="departmentStatus" class="inline-status" aria-live="polite"></span></div>
+                <div id="departmentList" class="department-grid"></div>
+            </section>
+
+            <section id="directory" class="page">
+                <div class="page-intro"><span class="eyebrow eyebrow-muted">PEOPLE &amp; ACADEMICS</span><h1>Faculty directory</h1><p>Find faculty by name, department or designation.</p></div>
+                <div class="filter-bar"><div class="field-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="facultySearch" placeholder="Search faculty..." aria-label="Search faculty"></div><span id="facultyStatus" class="inline-status" aria-live="polite"></span></div>
+                <div id="facultyList" class="faculty-grid"></div>
+            </section>
+
+            <section id="emergency" class="page">
+                <div class="page-intro"><span class="eyebrow eyebrow-muted">HERE TO HELP</span><h1>Help &amp; emergency</h1><p>Only verified official contacts are shown here. If no verified records appear, contact the college administration directly.</p></div>
+                <div class="verified-note"><i class="fa-solid fa-shield-heart"></i><span>Contact details are displayed only after an administrator verifies them.</span></div>
+                <p id="emergencyStatus" class="inline-status" aria-live="polite"></p>
+                <div id="emergencyList" class="emergency-grid"></div>
+            </section>
+
+            <section id="announcements" class="page">
+                <div class="page-intro"><span class="eyebrow eyebrow-muted">CAMPUS BULLETIN</span><h1>Announcements</h1><p>Important updates and notices for the campus community.</p></div>
+                <p id="announcementsStatus" class="inline-status" aria-live="polite"></p>
+                <div id="announcementsList" class="announcements-page-list"></div>
+            </section>
+
+            <section id="about" class="page">
+                <div class="page-intro"><span class="eyebrow eyebrow-muted">ABOUT THIS PLATFORM</span><h1>Campus information, made accessible</h1><p>Campus Navigator is a centralized way to discover verified college information and find your way around campus.</p></div>
+                <div class="about-grid">
+                    <article class="panel about-feature"><span class="about-icon icon-blue"><i class="fa-solid fa-bullseye"></i></span><h2>Our objective</h2><p>Help students, faculty and visitors locate academic departments, campus facilities and trusted support information.</p></article>
+                    <article class="panel about-feature"><span class="about-icon icon-violet"><i class="fa-solid fa-compass-drafting"></i></span><h2>What you can do</h2><p>Search campus records, browse faculty and departments, view mapped locations and read campus announcements.</p></article>
+                    <article class="panel about-feature"><span class="about-icon icon-teal"><i class="fa-solid fa-lock"></i></span><h2>Information you can trust</h2><p>Administrators manage campus records. Emergency details are shown only after verification.</p></article>
+                </div>
+                <section class="panel project-note"><span class="eyebrow eyebrow-muted">PROJECT INFORMATION</span><h2>Built for the GWCET campus community</h2><p>This application is a campus navigation project for Govindrao Wanjari College, Nagpur. Team-member details can be added here when confirmed; no names are assumed.</p></section>
+            </section>
+
+            <section id="contact" class="page">
+                <div class="page-intro"><span class="eyebrow eyebrow-muted">GET IN TOUCH</span><h1>Contact the campus team</h1><p>Send a question or share feedback. Your message is stored securely for the administrator team.</p></div>
+                <div class="contact-layout">
+                    <div class="contact-aside"><span class="contact-aside-icon"><i class="fa-regular fa-paper-plane"></i></span><h2>We're listening.</h2><p>Use this form for general questions about campus information. Do not use it to report an emergency.</p><div class="contact-aside-rule"></div><p class="contact-privacy"><i class="fa-solid fa-lock"></i> Your message is visible only to authorized administrators.</p></div>
+                    <form id="contactForm" class="panel contact-form">
+                        <label for="contactName">Your name</label><input id="contactName" name="name" autocomplete="name" maxlength="100" placeholder="e.g. Your name" required>
+                        <label for="contactEmail">Email address</label><input id="contactEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+                        <label for="contactSubject">Subject</label><input id="contactSubject" name="subject" maxlength="160" placeholder="What is this about?" required>
+                        <label for="contactMessage">Message</label><textarea id="contactMessage" name="message" rows="5" maxlength="5000" placeholder="How can we help?" required></textarea>
+                        <button id="contactSubmit" class="button button-primary" type="submit">Send message <i class="fa-solid fa-arrow-right"></i></button>
+                        <p id="contactResult" class="inline-status" aria-live="polite"></p>
+                    </form>
+                </div>
+            </section>
+
+            <section id="register" class="page">
+                <div class="page-intro"><span class="eyebrow eyebrow-muted">CAMPUS ACCOUNT</span><h1>Create an account</h1><p>New accounts receive visitor access by default. Only an administrator can grant administrative access.</p></div>
+                <form id="registerForm" class="panel auth-card">
+                    <label for="registerName">Full name</label><input id="registerName" name="name" autocomplete="name" maxlength="120" required>
+                    <label for="registerEmail">Email address</label><input id="registerEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
+                    <label for="registerPassword">Password</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="12" required>
+                    <button id="registerButton" class="button button-primary" type="submit">Create account</button>
+                    <p id="registerResult" class="inline-status" aria-live="polite"></p>
+                </form>
+            </section>
+
+            <section id="admin" class="page">
+                <div class="page-intro"><span class="eyebrow eyebrow-muted">SECURE WORKSPACE</span><h1>Administrator portal</h1><p>Sign in with an administrator account to manage campus information.</p></div>
+                <form id="loginForm" class="panel auth-card">
+                    <label for="loginEmail">Admin email</label><input id="loginEmail" name="email" type="email" autocomplete="username" maxlength="254" required>
+                    <label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+                    <button id="loginButton" class="button button-primary" type="submit">Sign in <i class="fa-solid fa-arrow-right"></i></button>
+                    <p id="loginResult" class="inline-status" aria-live="polite"></p>
+                </form>
+                <div id="adminDashboard" hidden>
+                    <div class="admin-heading"><div><span class="eyebrow eyebrow-muted">CONTROL CENTER</span><h2>Dashboard</h2></div><button id="logoutButton" class="button button-outline" type="button"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</button></div>
+                    <p id="adminStatus" class="inline-status" aria-live="polite"></p>
+                    <div id="dashboardStats" class="stats-grid admin-stats"></div>
+                    <section class="panel admin-section"><div class="section-heading"><div><span class="eyebrow eyebrow-muted">ACADEMICS</span><h2>Manage departments</h2></div></div><form id="departmentForm" class="admin-form"></form><div id="adminDepartments" class="admin-list"></div></section>
+                    <section class="panel admin-section"><div class="section-heading"><div><span class="eyebrow eyebrow-muted">PEOPLE</span><h2>Manage faculty</h2></div></div><form id="facultyForm" class="admin-form"></form><div id="adminFaculty" class="admin-list"></div></section>
+                    <section class="panel admin-section"><div class="section-heading"><div><span class="eyebrow eyebrow-muted">CAMPUS</span><h2>Manage locations</h2></div></div><form id="locationForm" class="admin-form"></form><div id="adminLocations" class="admin-list"></div></section>
+                    <section class="panel admin-section"><div class="section-heading"><div><span class="eyebrow eyebrow-muted">VERIFIED SUPPORT</span><h2>Manage emergency contacts</h2></div></div><form id="emergencyForm" class="admin-form"></form><div id="adminEmergency" class="admin-list"></div></section>
+                    <section class="panel admin-section"><div class="section-heading"><div><span class="eyebrow eyebrow-muted">CAMPUS BULLETIN</span><h2>Manage announcements</h2></div></div><form id="announcementForm" class="admin-form"></form><div id="adminAnnouncements" class="admin-list"></div></section>
+                    <section class="panel admin-section"><div class="section-heading"><div><span class="eyebrow eyebrow-muted">ACCESS CONTROL</span><h2>Manage users</h2></div></div><form id="userForm" class="admin-form"></form><div id="adminUsers" class="admin-list"></div></section>
+                    <section class="panel admin-section"><div class="section-heading"><div><span class="eyebrow eyebrow-muted">INBOX</span><h2>Contact messages</h2></div></div><div id="adminMessages" class="admin-list"></div></section>
+                </div>
+            </section>
+
+            <div id="globalStatus" class="global-status" role="status" aria-live="polite"></div>
+        </main>
+        <footer class="footer"><span>© 2026 Govindrao Wanjari College, Nagpur</span><span>Campus Navigator <i class="fa-solid fa-location-arrow"></i></span></footer>
+    </div>
+</div>
+<div class="sidebar-scrim" id="sidebarScrim"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script type="module" src="./campus-3d.js"></script>
+<script src="./google-maps.js" defer></script>
+<script src="./script.js" defer></script>
+</body>
+</html>
